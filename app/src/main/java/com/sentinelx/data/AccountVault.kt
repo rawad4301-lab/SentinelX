@@ -180,5 +180,5 @@ class AccountVault(context: Context) {
             if (temporary.exists()) temporary.delete()
         }
     }
-}0
+}
 

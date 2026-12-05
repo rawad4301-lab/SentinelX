@@ -62,5 +62,5 @@ object AccountVaultKey {
             keyStore.deleteEntry(KEY_ALIAS)
         }
     }
-}0
+}
 
