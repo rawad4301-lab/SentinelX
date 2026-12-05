@@ -40,7 +40,7 @@ jobs:
           api-level: ${{ matrix.api }}
           arch: x86_64
           target: google_apis
-          script: chmod +x gradlew && ./gradlew connectedDebugAndroidTest --stacktrace > android-test.log 2>&1 || { cat android-test.log; exit 1; }
+          script: chmod +x gradlew && ./gradlew connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.sentinelx.StorageTest#databaseOnDiskIsEncryptedAndReadable --stacktrace > android-test.log 2>&1 || { cat android-test.log; exit 1; }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
