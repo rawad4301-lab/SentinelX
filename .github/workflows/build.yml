@@ -1,50 +1,50 @@
 name: Build APK
-on: [push, workflow_dispatch]
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
+        with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
-      - run: unzip -q *.zip
-      - name: Build
+      - run: set -o pipefail && chmod +x gradlew && ./gradlew testDebugUnitTest lintDebug assembleDebug --stacktrace 2>&1 | tee build.log
         shell: bash
-        working-directory: SentinelX
-        run: |
-          grep versionName app/build.gradle.kts
-          chmod +x gradlew
-          ./gradlew testDebugUnitTest assembleDebug --stacktrace 2>&1 | tee build.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: SentinelX-build
           path: |
-            SentinelX/build.log
-            SentinelX/app/build/outputs/apk/debug/*.apk
+            build.log
+            app/build/outputs/apk/debug/*.apk
+            app/build/reports/**
   android-tests:
-    needs: build
     runs-on: ubuntu-latest
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix: { api: [30, 34, 35] }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
+        with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
-      - run: unzip -q *.zip && chmod +x SentinelX/gradlew
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: ${{ matrix.api }}
           arch: x86_64
           target: google_apis
-          working-directory: SentinelX
-          script: ./gradlew connectedDebugAndroidTest --stacktrace
+          script: chmod +x gradlew && ./gradlew connectedDebugAndroidTest --stacktrace > android-test.log 2>&1 || { cat android-test.log; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-tests-api${{ matrix.api }}
+          path: |
+            android-test.log
+            app/build/reports/**
