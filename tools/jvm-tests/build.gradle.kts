@@ -15,5 +15,5 @@ tasks.register<JavaExec>("domainTest") {
     dependsOn(compile)
     classpath = files(out) + testLibs
     mainClass.set("org.junit.runner.JUnitCore")
-    args("com.sentinelx.RiskEngineTest", "com.sentinelx.TrackingTest")
+    args("com.sentinelx.RiskEngineTest", "com.sentinelx.TrackingTest", "com.sentinelx.AccountSecurityEngineTest", "com.sentinelx.AccountProfileTest")
 }
