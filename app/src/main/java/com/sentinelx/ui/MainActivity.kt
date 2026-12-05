@@ -102,7 +102,7 @@ private fun SentinelApp(vm: ScanViewModel = viewModel()) {
             Section.HOME -> HomeScreen(vm, Modifier.padding(padding), onDevice = { selected = Section.DEVICE }, onThreats = { selected = Section.THREATS })
             Section.DEVICE -> DeviceScreen(vm, Modifier.padding(padding))
             Section.NETWORK -> PlannedScreen(Modifier.padding(padding), "NETWORK GUARDIAN", "حارس الشبكة", "مراقبة الاتصالات وتحليل النطاقات", listOf("تحليل سمعة عناوين IP والنطاقات", "مراقبة DNS عبر اتصال محلي اختياري", "تنبيه عند مطابقة مؤشر تهديد موثوق"), "هذه الوحدة غير منفذة في الإصدار الحالي. لن نعرض اتصالات أو نتائج وهمية.")
-            Section.ACCOUNTS -> PlannedScreen(Modifier.padding(padding), "ACCOUNT SHIELD", "درع الحسابات", "مراجعة أمان حساباتك الرقمية", listOf("ربط رسمي عبر OAuth حيثما تدعمه الخدمة", "مراجعة المصادقة الثنائية والجلسات", "إرشادات مباشرة لصفحات الأمان الرسمية"), "لا يوجد ربط حسابات نشط حالياً. لا تدخل كلمات مرورك داخل SENTINEL X.")
+                Section.ACCOUNTS -> AccountScreen(Modifier.padding(padding))
             Section.THREATS -> ThreatScreen(vm, Modifier.padding(padding))
         }
     }
